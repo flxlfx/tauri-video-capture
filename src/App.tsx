@@ -15,10 +15,10 @@ function App() {
     message: "Aguardando seleção de dispositivo",
     type: "info",
   });
+  const [showControls, setShowControls] = useState<boolean>(true);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
 
   // Atualiza status
   const updateStatus = useCallback((message: string, type: StatusType) => {
@@ -77,26 +77,6 @@ function App() {
       updateStatus("Erro ao listar dispositivos", "error");
     }
   }, [updateStatus]);
-
-  // Ajusta proporção 16:9 no redimensionamento
-  const updateAspectRatio = useCallback(() => {
-    if (!containerRef.current) return;
-
-    const windowWidth = window.innerWidth;
-    const windowHeight = window.innerHeight - 150;
-    const aspectRatio = 16 / 9;
-
-    let width = windowWidth - 32;
-    let height = width / aspectRatio;
-
-    if (height > windowHeight) {
-      height = windowHeight;
-      width = height * aspectRatio;
-    }
-
-    containerRef.current.style.width = `${width}px`;
-    containerRef.current.style.height = `${height}px`;
-  }, []);
 
   // Inicia captura de vídeo
   const startCapture = useCallback(async () => {
@@ -198,13 +178,6 @@ function App() {
     loadDevices();
   }, [loadDevices]);
 
-  // Configura listener de redimensionamento
-  useEffect(() => {
-    updateAspectRatio();
-    window.addEventListener("resize", updateAspectRatio);
-    return () => window.removeEventListener("resize", updateAspectRatio);
-  }, [updateAspectRatio]);
-
   // Cleanup ao desmontar
   useEffect(() => {
     return () => {
@@ -216,75 +189,95 @@ function App() {
 
   return (
     <div className="app-container">
-      <header className="controls">
-        <div className="control-group">
-          <label htmlFor="captureType">Tipo de Captura:</label>
-          <select
-            id="captureType"
-            className="capture-type-select"
-            value={captureType}
-            onChange={(e) =>
-              handleCaptureTypeChange(e.target.value as CaptureType)
-            }
-            disabled={isCapturing}
-          >
-            <option value="camera">Câmera</option>
-            <option value="screen">Captura de Tela</option>
-          </select>
-        </div>
-
-        {captureType === "camera" && (
-          <div className="control-group">
-            <label htmlFor="deviceSelect">Dispositivo de Captura:</label>
-            <select
-              id="deviceSelect"
-              className="device-select"
-              value={selectedDevice}
-              onChange={(e) => handleDeviceChange(e.target.value)}
-              disabled={isCapturing}
+      {/* Janela de Controles */}
+      {showControls && (
+        <div className="controls-window">
+          <div className="controls-header">
+            <h3>Controles de Captura</h3>
+            <button
+              className="toggle-controls-btn"
+              onClick={() => setShowControls(false)}
+              title="Ocultar controles"
             >
-              <option value="">Selecione um dispositivo</option>
-              {devices.map((device) => (
-                <option key={device.deviceId} value={device.deviceId}>
-                  {device.label}
-                </option>
-              ))}
-            </select>
+              ×
+            </button>
           </div>
+
+          <div className="controls-content">
+            <div className="control-group">
+              <label htmlFor="captureType">Tipo de Captura:</label>
+              <select
+                id="captureType"
+                className="capture-type-select"
+                value={captureType}
+                onChange={(e) =>
+                  handleCaptureTypeChange(e.target.value as CaptureType)
+                }
+                disabled={isCapturing}
+              >
+                <option value="camera">Câmera</option>
+                <option value="screen">Captura de Tela</option>
+              </select>
+            </div>
+
+            {captureType === "camera" && (
+              <div className="control-group">
+                <label htmlFor="deviceSelect">Dispositivo de Captura:</label>
+                <select
+                  id="deviceSelect"
+                  className="device-select"
+                  value={selectedDevice}
+                  onChange={(e) => handleDeviceChange(e.target.value)}
+                  disabled={isCapturing}
+                >
+                  <option value="">Selecione um dispositivo</option>
+                  {devices.map((device) => (
+                    <option key={device.deviceId} value={device.deviceId}>
+                      {device.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            <div className="button-group">
+              <button
+                className="btn btn-primary"
+                onClick={startCapture}
+                disabled={
+                  isCapturing || (captureType === "camera" && !selectedDevice)
+                }
+              >
+                Iniciar Captura
+              </button>
+              <button
+                className="btn btn-secondary"
+                onClick={stopCapture}
+                disabled={!isCapturing}
+              >
+                Parar Captura
+              </button>
+            </div>
+
+            <div className={`status ${status.type}`}>{status.message}</div>
+          </div>
+        </div>
+      )}
+
+      {/* Janela de Vídeo */}
+      <div className="video-window">
+        {!showControls && (
+          <button
+            className="show-controls-btn"
+            onClick={() => setShowControls(true)}
+            title="Mostrar controles"
+          >
+            ⚙️
+          </button>
         )}
 
-        <div className="button-group">
-          <button
-            className="btn btn-primary"
-            onClick={startCapture}
-            disabled={
-              isCapturing || (captureType === "camera" && !selectedDevice)
-            }
-          >
-            Iniciar Captura
-          </button>
-          <button
-            className="btn btn-secondary"
-            onClick={stopCapture}
-            disabled={!isCapturing}
-          >
-            Parar Captura
-          </button>
-        </div>
-
-        <div className={`status ${status.type}`}>{status.message}</div>
-      </header>
-
-      <main className="video-wrapper">
-        <div ref={containerRef} className="video-container">
-          <video
-            ref={videoRef}
-            className="video-element"
-            autoPlay
-            playsInline
-          />
-        </div>
-      </main>
+        <video ref={videoRef} className="video-element" autoPlay playsInline />
+      </div>
     </div>
   );
 }
