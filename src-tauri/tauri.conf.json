@@ -12,9 +12,13 @@
   "app": {
     "windows": [
       {
-        "title": "tauri-video-capture",
-        "width": 1200,
-        "height": 800
+        "label": "main",
+        "title": "Video Capture - Controles",
+        "width": 400,
+        "height": 600,
+        "resizable": true,
+        "minWidth": 350,
+        "minHeight": 500
       }
     ],
     "security": {

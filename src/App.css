@@ -23,27 +23,64 @@ body {
 
 .app-container {
   display: flex;
-  flex-direction: column;
   height: 100vh;
   background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
 }
 
-.controls {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 16px 24px;
+/* Janela de Controles */
+.controls-window {
+  width: 350px;
   background: rgba(31, 41, 55, 0.95);
   backdrop-filter: blur(10px);
+  border-right: 1px solid rgba(75, 85, 99, 0.3);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+}
+
+.controls-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
   border-bottom: 1px solid rgba(75, 85, 99, 0.3);
-  flex-wrap: wrap;
+  background: rgba(17, 24, 39, 0.8);
+}
+
+.controls-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #f3f4f6;
+}
+
+.toggle-controls-btn {
+  background: none;
+  border: none;
+  color: #9ca3af;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.toggle-controls-btn:hover {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+}
+
+.controls-content {
+  flex: 1;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .control-group {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  min-width: 200px;
+  gap: 8px;
 }
 
 .control-group label {
@@ -56,7 +93,7 @@ body {
 
 .device-select,
 .capture-type-select {
-  padding: 8px 12px;
+  padding: 10px 12px;
   border: 1px solid #374151;
   border-radius: 6px;
   background: #1f2937;
@@ -80,12 +117,12 @@ body {
 
 .button-group {
   display: flex;
+  flex-direction: column;
   gap: 12px;
-  margin-left: auto;
 }
 
 .btn {
-  padding: 10px 20px;
+  padding: 12px 20px;
   border: none;
   border-radius: 6px;
   font-size: 14px;
@@ -126,11 +163,10 @@ body {
 }
 
 .status {
-  padding: 8px 16px;
+  padding: 12px 16px;
   border-radius: 6px;
   font-size: 14px;
   font-weight: 500;
-  min-width: 200px;
   text-align: center;
 }
 
@@ -158,26 +194,14 @@ body {
   border: 1px solid rgba(59, 130, 246, 0.2);
 }
 
-.video-wrapper {
+/* Janela de Vídeo */
+.video-window {
   flex: 1;
+  position: relative;
+  background: #000;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  overflow: hidden;
-}
-
-.video-container {
-  position: relative;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-  background: #000;
-  transition: all 0.3s ease;
-}
-
-.video-container:hover {
-  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
 }
 
 .video-element {
@@ -187,28 +211,49 @@ body {
   display: block;
 }
 
+.show-controls-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: rgba(31, 41, 55, 0.8);
+  border: none;
+  color: #f3f4f6;
+  font-size: 18px;
+  padding: 12px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 10;
+  backdrop-filter: blur(10px);
+}
+
+.show-controls-btn:hover {
+  background: rgba(59, 130, 246, 0.8);
+  transform: scale(1.1);
+}
+
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
 }
 
 /* Responsive */
 @media (max-width: 768px) {
-  .controls {
+  .app-container {
     flex-direction: column;
-    align-items: stretch;
+  }
+
+  .controls-window {
+    width: 100%;
+    height: auto;
+    max-height: 50vh;
+  }
+
+  .controls-content {
+    padding: 16px;
     gap: 16px;
   }
 
-  .control-group {
-    min-width: auto;
-  }
-
   .button-group {
-    margin-left: 0;
-    justify-content: center;
-  }
-
-  .status {
-    min-width: auto;
+    flex-direction: row;
   }
 }
