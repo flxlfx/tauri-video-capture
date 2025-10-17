@@ -1,4 +1,8 @@
+// Remove the WebviewWindow import since it's not exported
+import { webviewWindow } from "@tauri-apps/api";
+import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { useCallback, useEffect, useRef, useState } from "react";
+import "./App.css";
 import {
   CaptureType,
   Status,
@@ -83,10 +87,10 @@ function App() {
     if (!containerRef.current) return;
 
     const windowWidth = window.innerWidth;
-    const windowHeight = window.innerHeight - 150;
+    const windowHeight = window.innerHeight - 90;
     const aspectRatio = 16 / 9;
 
-    let width = windowWidth - 32;
+    let width = windowWidth - 16;
     let height = width / aspectRatio;
 
     if (height > windowHeight) {
@@ -205,6 +209,26 @@ function App() {
     return () => window.removeEventListener("resize", updateAspectRatio);
   }, [updateAspectRatio]);
 
+  // Configura tracking da posição do mouse no vídeo
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const handleMouseMove = (event: MouseEvent) => {
+      const rect = video.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+
+      console.log(`Posição do mouse no vídeo: x=${x}, y=${y}`);
+    };
+
+    video.addEventListener("mousemove", handleMouseMove);
+
+    return () => {
+      video.removeEventListener("mousemove", handleMouseMove);
+    };
+  }, [isCapturing]);
+
   // Cleanup ao desmontar
   useEffect(() => {
     return () => {
@@ -213,6 +237,41 @@ function App() {
       }
     };
   }, []);
+
+  const openVideoWindow = async () => {
+    try {
+      // Verifique se WebviewWindow está definido antes de criar a janela
+      if (typeof webviewWindow !== "undefined") {
+        const videoWindow = new WebviewWindow("videoPlayer", {
+          url: `/video?deviceId=${encodeURIComponent(
+            selectedDevice
+          )}&captureType=${captureType}`,
+          title: "S",
+          width: 2590,
+          height: 1440,
+          center: true,
+          resizable: true,
+          alwaysOnTop: false,
+          skipTaskbar: false,
+          decorations: true,
+        });
+
+        // Opcional: aguardar a janela ser criada
+        await videoWindow.once("tauri://created", () => {
+          console.log("Janela de vídeo criada!");
+        });
+
+        // Opcional: tratar erros
+        await videoWindow.once("tauri://error", (e: any) => {
+          console.error("Erro ao criar janela:", e);
+        });
+      } else {
+        throw new Error("WebviewWindow não está definido.");
+      }
+    } catch (error) {
+      console.error("Erro:", error);
+    }
+  };
 
   return (
     <div className="app-container">
@@ -269,6 +328,10 @@ function App() {
             disabled={!isCapturing}
           >
             Parar Captura
+          </button>
+
+          <button className="btn btn-secondary" onClick={openVideoWindow}>
+            Abrir Player de Vídeo
           </button>
         </div>
 
